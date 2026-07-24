@@ -25,11 +25,22 @@ if st.button("🚀 レポートを生成する", type="primary"):
             try:
                 genai.configure(api_key=api_key)
                 
-                # 最新のGeminiモデルを指定
-                try:
-                    model = genai.GenerativeModel('gemini-2.5-flash')
-                except:
-                    model = genai.GenerativeModel('gemini-2.0-flash')
+                # 利用可能なモデルを自動取得して最新を選択する安全なコード
+                available_models = [
+                    m.name for m in genai.list_models() 
+                    if 'generateContent' in m.supported_generation_methods
+                ]
+                
+                # flashモデルを優先選択、無ければ利用可能な最初のモデルを使用
+                chosen_model = None
+                for m in available_models:
+                    if 'flash' in m:
+                        chosen_model = m
+                        break
+                if not chosen_model and available_models:
+                    chosen_model = available_models[0]
+                
+                model = genai.GenerativeModel(chosen_model)
                 
                 prompt = f"""
                 以下の会話ログから「テキスト用レポート」を作成してください。
