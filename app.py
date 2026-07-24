@@ -24,7 +24,12 @@ if st.button("🚀 レポートを生成する", type="primary"):
         with st.spinner("AIがレポートを作成中...🍊"):
             try:
                 genai.configure(api_key=api_key)
-                model = genai.GenerativeModel('gemini-1.5-flash')
+                
+                # 最新のGeminiモデルを指定
+                try:
+                    model = genai.GenerativeModel('gemini-2.5-flash')
+                except:
+                    model = genai.GenerativeModel('gemini-2.0-flash')
                 
                 prompt = f"""
                 以下の会話ログから「テキスト用レポート」を作成してください。
